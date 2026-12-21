@@ -2,7 +2,10 @@ FROM node:26.13.0-alpine
 
 # This dependency-free service runs directly with Node.js. Package managers
 # are unnecessary in the runtime image and increase its attack surface.
-RUN rm -rf /usr/local/lib/node_modules/npm \
+# Apply Alpine security fixes published after the base image was built
+# (e.g. busybox, openssl), so the image doesn't wait on an upstream rebuild.
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm \
   && rm -f /usr/local/bin/npm /usr/local/bin/npx
 
 ENV NODE_ENV=production PORT=8080
